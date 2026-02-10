@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vertical Theodolite Alignment Tool</title>
+  <style type="text/css">
+    /* ---- Base ---- */
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #1f2937;
+      background: #f6f8fb;
+    }
+    .app {
+      min-height: 100%;
+      display: block;
+    }
+    .container {
+      width: 920px;
+      max-width: 92%;
+      margin: 0 auto;
+      padding: 26px 18px 40px 18px;
+      text-align: center;
+      position: relative;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      margin-bottom: 10px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .vm {
+      color: #0b63ce; /* different color for "Vertical Method" */
+      font-weight: 800;
+    }
+    .sub {
+      margin-top: 10px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .sub2 {
+      margin-top: 6px;
+      font-size: 14px;
+      color: #64748b;
+    }
+
+    /* ---- Top right Eng Data button ---- */
+    .top-right {
+      position: absolute;
+      right: 18px;
+      top: 20px;
+    }
+    .btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 10px 16px;
+      font-size: 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      outline: none;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn:active { background: #e2e8f0; }
+    .btn-primary {
+      background: #0b63ce;
+      color: #ffffff;
+      border-color: #0b63ce;
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: #095ab8; }
+    .btn-primary:active { background: #074b99; }
+    .btn[disabled] {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    /* ---- Card / Frames ---- */
+    .card {
+      width: 720px;
+      max-width: 100%;
+      margin: 18px auto 0 auto;
+      padding: 20px 18px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      box-sizing: border-box;
+    }
+    .row {
+      width: 100%;
+      display: block;
+      margin: 14px 0;
+    }
+    .field {
+      display: inline-block;
+      text-align: left;
+      margin: 8px 14px;
+      vertical-align: top;
+    }
+    .label {
+      font-size: 14px;
+      color: #334155;
+      margin-bottom: 6px;
+      display: block;
+      font-weight: 700;
+    }
+    .label .unit {
+      color: #64748b;
+      font-weight: 600;
+      margin-left: 6px;
+    }
+    .input {
+      width: 220px;
+      padding: 10px 12px;
+      font-size: 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      box-sizing: border-box;
+      outline: none;
+      background: #fbfdff;
+    }
+    .input:focus {
+      border-color: #0b63ce;
+      box-shadow: 0 0 0 3px rgba(11, 99, 206, 0.15);
+    }
+
+    /* ---- Angle inputs ---- */
+    .angle-wrap {
+      display: inline-block;
+      margin-top: 10px;
+    }
+    .sign-btn {
+      width: 46px;
+      height: 44px;
+      font-size: 18px;
+      font-weight: 900;
+      border-radius: 10px;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    .ang {
+      width: 110px;
+      display: inline-block;
+      margin: 0 8px 0 0;
+      vertical-align: middle;
+      position: relative;
+    }
+    .ang .input {
+      width: 110px;
+      text-align: center;
+      font-weight: 700;
+    }
+    .suffix {
+      position: absolute;
+      right: 10px;
+      top: 11px;
+      color: #64748b;
+      font-size: 14px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    /* ---- Results ---- */
+    .results {
+      margin-top: 18px;
+      padding: 18px 16px;
+      border-radius: 14px;
+      border: 1px dashed #cbd5e1;
+      background: #f8fafc;
+      text-align: center;
+      box-sizing: border-box;
+    }
+    .instruction {
+      font-size: 22px;
+      font-weight: 900;
+      color: #0b63ce;
+      margin: 6px 0 10px 0;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(11, 99, 206, 0.08);
+      display: inline-block;
+    }
+    .angle-line {
+      font-size: 14px;
+      color: #334155;
+      margin-top: 6px;
+    }
+    .muted {
+      color: #64748b;
+    }
+
+    /* ---- Modals ---- */
+    .overlay {
+      position: fixed;
+      left: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(2, 6, 23, 0.55);
+      display: none;
+      z-index: 9999;
+    }
+    .modal {
+      width: 720px;
+      max-width: 92%;
+      margin: 70px auto 0 auto;
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 14px 40px rgba(2, 6, 23, 0.30);
+      padding: 18px 18px 16px 18px;
+      box-sizing: border-box;
+      text-align: left;
+    }
+    .modal h2 {
+      margin: 0 0 10px 0;
+      font-size: 20px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .modal ol {
+      margin: 0 0 16px 18px;
+      padding: 0;
+      color: #334155;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    .modal .footer {
+      text-align: right;
+      margin-top: 10px;
+    }
+    .modal .note {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 6px;
+    }
+
+    /* ---- Eng Data table ---- */
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    .table th, .table td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      vertical-align: top;
+    }
+    .table th {
+      background: #f1f5f9;
+      text-align: left;
+      font-weight: 800;
+      color: #0f172a;
+      width: 32%;
+    }
+
+    /* ---- Visibility helpers ---- */
+    .hidden { display: none; }
+
+    /* ---- Footer spacing for older IE layout stability ---- */
+    .spacer { height: 10px; }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <div class="container">
+      <div class="top-right">
+        <button id="btnEng" class="btn" disabled="disabled">Eng Data</button>
+      </div>
+
+      <!-- ===== PAGE 1 ===== -->
+      <div id="page1">
+        <div class="header">
+          <h1>Theodolite Alignment Tool - <span class="vm">Vertical Method</span></h1>
+          <div class="sub">Setup</div>
+          <div class="sub2">Verify setup and click 'Next'</div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <div class="field">
+              <span class="label">x_r <span class="unit">[mm]</span></span>
+              <input id="xr" class="input" type="text" value="9479" />
+            </div>
+            <div class="field">
+              <span class="label">x_t <span class="unit">[mm]</span></span>
+              <input id="xt" class="input" type="text" value="15000" />
+            </div>
+          </div>
+
+          <div class="row" style="margin-top: 8px;">
+            <button id="btnNext" class="btn btn-primary">Next</button>
+          </div>
+
+          <div class="note muted" style="margin-top: 10px;">
+            Tip: Use numeric values only (mm). No installation required; works as a single HTML file.
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PAGE 2 ===== -->
+      <div id="page2" class="hidden">
+        <div class="header">
+          <h1>Theodolite Alignment Tool - <span class="vm">Vertical Method</span></h1>
+          <div class="sub">Horizontal Angle</div>
+          <div class="sub2">Insert the horizontal angle between the two reference points and click 'Enter'.</div>
+        </div>
+
+        <div class="card">
+          <div class="row">
+            <div class="angle-wrap">
+              <button id="btnSign" class="btn sign-btn" title="Toggle sign">+</button>
+
+              <div class="ang">
+                <input id="angD" class="input" type="text" maxlength="3" />
+                <span class="suffix">°</span>
+              </div>
+              <div class="ang">
+                <input id="angM" class="input" type="text" maxlength="2" />
+                <span class="suffix">’</span>
+              </div>
+              <div class="ang" style="margin-right:0;">
+                <input id="angS" class="input" type="text" maxlength="2" />
+                <span class="suffix">’’</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top: 12px;">
+            <button id="btnEnter" class="btn btn-primary">Enter</button>
+          </div>
+
+          <div id="results" class="results hidden">
+            <div id="instr" class="instruction"></div>
+            <div class="angle-line">
+              <span style="font-weight:800;">Angle:</span>
+              <span id="angleDms"></span>
+              <span class="muted">,</span>
+              <span id="angleDeg"></span>
+            </div>
+            <div id="alphaLine" class="angle-line muted" style="margin-top:6px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+    </div>
+  </div>
+
+  <!-- ===== PRELIMINARY MODAL ===== -->
+  <div id="overlayPre" class="overlay">
+    <div class="modal">
+      <h2>Preliminary Instructions</h2>
+      <ol>
+        <li>Align the theodolite cross with the front reference point (screw).</li>
+        <li>Click and hold “0SET” until the displayed horizontal angle is set to <b>00°00'00''</b>.</li>
+        <li>Locate and align the theodolite cross with rear reference point (mast).</li>
+        <li>Identify the horizontal angle displayed.</li>
+      </ol>
+      <div class="footer">
+        <button id="btnContinue" class="btn btn-primary">Continue</button>
+      </div>
+      <div class="note">This guide appears after “Next”.</div>
+    </div>
+  </div>
+
+  <!-- ===== ERROR MODAL ===== -->
+  <div id="overlayErr" class="overlay">
+    <div class="modal">
+      <h2 id="errTitle">Error</h2>
+      <div id="errMsg" style="font-size:14px; color:#334155; line-height:1.6;"></div>
+      <div class="footer">
+        <button id="btnErrClose" class="btn btn-primary">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ENG DATA MODAL ===== -->
+  <div id="overlayEng" class="overlay">
+    <div class="modal">
+      <h2>Engineering Data</h2>
+      <div class="muted" style="font-size:12px;">Inputs and calculated variables (with units).</div>
+      <div id="engTableWrap"></div>
+      <div class="footer">
+        <button id="btnEngClose" class="btn btn-primary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="text/javascript">
+    (function () {
+      // --------- State ---------
+      var state = {
+        xr: 9479,
+        xt: 15000,
+        sign: +1,
+        angD: 0,
+        angM: 0,
+        angS: 0,
+        angRad: 0,
+        angRadNorm: 0,
+        dmm: null,
+        alphaAtD: null,
+        instructionText: "",
+        direction: "",
+        toleranceUsed: null
+      };
+
+      // --------- Helpers (IE-friendly) ---------
+      function $(id) { return document.getElementById(id); }
+
+      function show(el) { el.style.display = "block"; }
+      function hide(el) { el.style.display = "none"; }
+
+      function setHidden(el, isHidden) {
+        el.style.display = isHidden ? "none" : "block";
+      }
+
+      function trimStr(s) {
+        return (s || "").replace(/^\s+|\s+$/g, "");
+      }
+
+      function isNumericString(s) {
+        // allow integer or decimal positive
+        return /^(\d+(\.\d+)?)$/.test(s);
+      }
+
+      function parseNumOrNull(s) {
+        s = trimStr(s);
+        if (!isNumericString(s)) return null;
+        var n = parseFloat(s);
+        if (isNaN(n)) return null;
+        return n;
+      }
+
+      function parseIntOrZero(s) {
+        s = trimStr(s);
+        if (s === "") return 0;
+        if (!/^\d+$/.test(s)) return null;
+        var n = parseInt(s, 10);
+        if (isNaN(n)) return null;
+        return n;
+      }
+
+      function toFixedSafe(x, digits) {
+        if (x === null || typeof x === "undefined" || isNaN(x)) return "—";
+        return x.toFixed(digits);
+      }
+
+      function radToDeg(rad) { return rad * (180 / Math.PI); }
+
+      function dmsToRad(sign, d, m, s) {
+        var deg = d + (m / 60) + (s / 3600);
+        return sign * deg * (Math.PI / 180);
+      }
+
+      function fmtDms(sign, d, m, s) {
+        var signChar = (sign >= 0) ? "+" : "-";
+        // pad minutes/seconds
+        var mm = (m < 10 ? "0" : "") + m;
+        var ss = (s < 10 ? "0" : "") + s;
+        return signChar + d + "°" + mm + "'" + ss + "''";
+      }
+
+      function showError(msg, title) {
+        $("errTitle").innerHTML = title || "Error";
+        $("errMsg").innerHTML = msg;
+        show($("overlayErr"));
+      }
+
+      function closeError() { hide($("overlayErr")); }
+
+      // --------- d lookup ---------
+      function alphaFromD(d, xt, xr) {
+        // alpha(d) = atan(d/xt) - atan(d/(xr+xt))
+        // handle d=0 safely
+        if (d === 0) return 0;
+        return Math.atan(d / xt) - Math.atan(d / (xr + xt));
+      }
+
+      function findDForAngle(angNorm, xt, xr) {
+        // Search d in [0..1500] step 1 for alpha(d) approx angNorm
+        // "to 4th-5th decimal": start with tighter tolerance; if none, relax slightly.
+        var best = { d: null, diff: 1e9, alpha: null };
+        var d, a, diff;
+
+        for (d = 0; d <= 1500; d++) {
+          a = alphaFromD(d, xt, xr);
+          diff = Math.abs(a - angNorm);
+          if (diff < best.diff) {
+            best.d = d;
+            best.diff = diff;
+            best.alpha = a;
+          }
+        }
+
+        // Use tolerance thresholds
+        var tol1 = 0.00005; // 5e-5 (5th decimal)
+        var tol2 = 0.00010; // 1e-4 (4th decimal)
+        if (best.diff <= tol1) {
+          return { ok: true, d: best.d, alpha: best.alpha, tol: tol1, diff: best.diff };
+        }
+        if (best.diff <= tol2) {
+          return { ok: true, d: best.d, alpha: best.alpha, tol: tol2, diff: best.diff };
+        }
+        return { ok: false, d: best.d, alpha: best.alpha, tol: tol2, diff: best.diff };
+      }
+
+      // --------- Main calculation flow ---------
+      function compute() {
+        // Read x inputs from page1 (in case user edited then navigated)
+        var xrVal = parseNumOrNull($("xr").value);
+        var xtVal = parseNumOrNull($("xt").value);
+        if (xrVal === null || xtVal === null || xrVal <= 0 || xtVal <= 0) {
+          showError("Invalid setup values. Please enter numeric positive values for x_r and x_t (mm).", "Invalid setup");
+          return false;
+        }
+        state.xr = xrVal;
+        state.xt = xtVal;
+
+        // Read angle DMS
+        var d = parseIntOrZero($("angD").value);
+        var m = parseIntOrZero($("angM").value);
+        var s = parseIntOrZero($("angS").value);
+
+        if (d === null || m === null || s === null) {
+          showError("Invalid angle input. Degrees, minutes, and seconds must be integers.", "Invalid input");
+          return false;
+        }
+        if (d < 0 || d > 999) {
+          showError("Degrees must be between 0 and 999 (up to 3 digits).", "Invalid input");
+          return false;
+        }
+        if (m < 0 || m > 59) {
+          showError("Minutes must be between 0 and 59.", "Invalid input");
+          return false;
+        }
+        if (s < 0 || s > 59) {
+          showError("Seconds must be between 0 and 59.", "Invalid input");
+          return false;
+        }
+
+        state.angD = d;
+        state.angM = m;
+        state.angS = s;
+
+        // Convert to radians
+        state.angRad = dmsToRad(state.sign, d, m, s);
+
+        // Conditional logic + normalization + instruction direction
+        var a = state.angRad;
+        var twoPi = 2 * Math.PI;
+        var halfPi = Math.PI / 2;
+
+        // treat very small near-zero as zero
+        if (Math.abs(a) < 1e-12) {
+          state.angRadNorm = 0;
+          state.instructionText = "Theodolite is centered.";
+          state.direction = "CENTERED";
+          state.dmm = 0;
+          state.alphaAtD = 0;
+          state.toleranceUsed = null;
+          return true;
+        }
+
+        if (a > 0 && a < halfPi) {
+          state.angRadNorm = a;
+          state.direction = "LEFT";
+        } else if (a > (3 * Math.PI / 2) && a < twoPi) {
+          state.angRadNorm = twoPi - a;
+          state.direction = "RIGHT";
+        } else if (a < 0 && a > -halfPi) {
+          state.angRadNorm = -a;
+          state.direction = "RIGHT";
+        } else {
+          showError("Invalid input — verify setup", "Invalid input");
+          return false;
+        }
+
+        // Find d
+        var res = findDForAngle(state.angRadNorm, state.xt, state.xr);
+        if (!res.ok) {
+          showError("No valid alignment found. Verify setup.", "No solution");
+          return false;
+        }
+
+        state.dmm = res.d;
+        state.alphaAtD = res.alpha;
+        state.toleranceUsed = res.tol;
+
+        // Instruction text with d
+        if (state.direction === "LEFT") {
+          state.instructionText = "Move Theodolite " + state.dmm + " [mm] to the Left.";
+        } else if (state.direction === "RIGHT") {
+          state.instructionText = "Move Theodolite " + state.dmm + " [mm] to the Right.";
+        } else {
+          state.instructionText = "Theodolite is centered.";
+        }
+
+        return true;
+      }
+
+      function updateResultsUI() {
+        $("instr").innerHTML = state.instructionText;
+
+        var dmsStr = fmtDms(state.sign, state.angD, state.angM, state.angS);
+        $("angleDms").innerHTML = dmsStr;
+
+        var degNorm = radToDeg(state.angRadNorm);
+        $("angleDeg").innerHTML = toFixedSafe(degNorm, 6) + " [deg]";
+
+        if (state.alphaAtD !== null && state.toleranceUsed !== null) {
+          $("alphaLine").innerHTML =
+            "Matched α(d) = " + toFixedSafe(state.alphaAtD, 8) +
+            " [rad] (Δ=" + toFixedSafe(Math.abs(state.alphaAtD - state.angRadNorm), 8) +
+            ", tol=" + state.toleranceUsed + ")";
+        } else {
+          $("alphaLine").innerHTML = "";
+        }
+
+        setHidden($("results"), false);
+      }
+
+      function buildEngTableHtml() {
+        var html = [];
+        html.push('<table class="table">');
+
+        function row(name, value, unit) {
+          html.push("<tr>");
+          html.push("<th>" + name + (unit ? (" <span class='muted'>[" + unit + "]</span>") : "") + "</th>");
+          html.push("<td>" + value + "</td>");
+          html.push("</tr>");
+        }
+
+        row("x_r", toFixedSafe(state.xr, 3), "mm");
+        row("x_t", toFixedSafe(state.xt, 3), "mm");
+        row("Sign", (state.sign >= 0 ? "+" : "-"), "");
+        row("ang_D", "" + state.angD, "deg");
+        row("ang_M", "" + state.angM, "min");
+        row("ang_S", "" + state.angS, "sec");
+        row("ang (DMS)", fmtDms(state.sign, state.angD, state.angM, state.angS), "");
+        row("ang_rad", toFixedSafe(state.angRad, 10), "rad");
+        row("ang_rad_norm", toFixedSafe(state.angRadNorm, 10), "rad");
+        row("ang_rad_norm (deg)", toFixedSafe(radToDeg(state.angRadNorm), 8), "deg");
+        row("d_mm", (state.dmm === null ? "—" : ("" + state.dmm)), "mm");
+        row("alpha(d_mm)", toFixedSafe(state.alphaAtD, 10), "rad");
+        row("abs(alpha-ang_norm)", (state.alphaAtD === null ? "—" : toFixedSafe(Math.abs(state.alphaAtD - state.angRadNorm), 10)), "rad");
+        row("tolerance used", (state.toleranceUsed === null ? "—" : ("" + state.toleranceUsed)), "rad");
+        row("Instruction", state.instructionText, "");
+
+        html.push("</table>");
+        return html.join("");
+      }
+
+      // --------- Navigation / UI handlers ---------
+      function goToPage2() {
+        setHidden($("page1"), true);
+        setHidden($("page2"), false);
+        // focus on degrees box
+        try { $("angD").focus(); } catch (e) {}
+      }
+
+      function showPreModal() {
+        show($("overlayPre"));
+      }
+
+      function closePreModal() {
+        hide($("overlayPre"));
+      }
+
+      function toggleSign() {
+        state.sign = (state.sign >= 0) ? -1 : +1;
+        $("btnSign").innerHTML = (state.sign >= 0) ? "+" : "-";
+      }
+
+      function doEnter() {
+        // compute + update UI + enable Eng Data
+        var ok = compute();
+        if (!ok) return;
+
+        updateResultsUI();
+        $("btnEng").disabled = false;
+      }
+
+      function openEng() {
+        $("engTableWrap").innerHTML = buildEngTableHtml();
+        show($("overlayEng"));
+      }
+
+      function closeEng() {
+        hide($("overlayEng"));
+      }
+
+      // Allow Enter key to trigger Enter on page2
+      function onKeyDown(e) {
+        e = e || window.event;
+        var key = e.keyCode || e.which;
+        if (key === 13) {
+          // Only if page2 visible
+          if ($("page2").style.display !== "none") {
+            doEnter();
+            if (e.preventDefault) e.preventDefault();
+            e.returnValue = false;
+            return false;
+          }
+        }
+      }
+
+      function bindEvents() {
+        $("btnNext").onclick = function () {
+          // Validate setup lightly before opening modal
+          var xrVal = parseNumOrNull($("xr").value);
+          var xtVal = parseNumOrNull($("xt").value);
+          if (xrVal === null || xtVal === null || xrVal <= 0 || xtVal <= 0) {
+            showError("Invalid setup values. Please enter numeric positive values for x_r and x_t (mm).", "Invalid setup");
+            return;
+          }
+          // Store
+          state.xr = xrVal;
+          state.xt = xtVal;
+
+          // show preliminary instructions popup
+          showPreModal();
+        };
+
+        $("btnContinue").onclick = function () {
+          closePreModal();
+          goToPage2();
+        };
+
+        $("btnSign").onclick = function () {
+          toggleSign();
+        };
+
+        $("btnEnter").onclick = function () {
+          doEnter();
+        };
+
+        $("btnEng").onclick = function () {
+          if ($("btnEng").disabled) return;
+          openEng();
+        };
+
+        $("btnEngClose").onclick = function () {
+          closeEng();
+        };
+
+        $("btnErrClose").onclick = function () {
+          closeError();
+        };
+
+        // Close modals when clicking outside modal (optional but friendly)
+        $("overlayPre").onclick = function (ev) {
+          ev = ev || window.event;
+          var target = ev.target || ev.srcElement;
+          if (target === $("overlayPre")) { /* do nothing: require Continue */ }
+        };
+        $("overlayErr").onclick = function (ev) {
+          ev = ev || window.event;
+          var target = ev.target || ev.srcElement;
+          if (target === $("overlayErr")) closeError();
+        };
+        $("overlayEng").onclick = function (ev) {
+          ev = ev || window.event;
+          var target = ev.target || ev.srcElement;
+          if (target === $("overlayEng")) closeEng();
+        };
+
+        // key listener
+        if (document.addEventListener) {
+          document.addEventListener("keydown", onKeyDown, false);
+        } else {
+          document.attachEvent("onkeydown", onKeyDown);
+        }
+      }
+
+      // DOM-ready (IE-friendly)
+      function domReady(fn) {
+        if (document.readyState === "complete" || document.readyState === "interactive") {
+          fn();
+        } else if (document.addEventListener) {
+          document.addEventListener("DOMContentLoaded", fn, false);
+        } else {
+          // IE8 fallback
+          document.attachEvent("onreadystatechange", function () {
+            if (document.readyState === "complete") fn();
+          });
+        }
+      }
+
+      domReady(function () {
+        // Initialize
+        $("btnSign").innerHTML = "+";
+        $("angD").value = "";
+        $("angM").value = "";
+        $("angS").value = "";
+
+        bindEvents();
+      });
+    })();
+  </script>
+</body>
+</html>
